@@ -1,0 +1,11 @@
+orig.c
+import.c
+group.c
+loading.c
+@../../lib/gitinit2gameshit/src/file/sp_file_map_read.lst
+@../../lib/gitinit2gameshit/src/file/sp_file_map_read_page.lst
+@../../lib/gitinit2gameshit/src/file/sp_nex_data_open.lst
+@../../lib/gitinit2gameshit/src/file/sp_nex_map_read.lst
+@../../lib/gitinit2gameshit/src/file/sp_nex_map_read_page.lst
+../../lib/gitinit2gameshit/src/palette/sp_pal_9bit_load.c
+../../lib/gitinit2gameshit/src/mem/sp_mmu_pair_map.c

@@ -1,0 +1,17 @@
+/build/
+zcc_opt.def
+*.sp-tmp
+*.lis
+__pycache__/
+
+# Made from game.cfg and gfx/pictures.json.
+/src/config.h
+/src/disk/pics.h
+/src/disk/regions.h
+
+# The original files.
+/original/
+
+# Finished pictures hold the shapes of the original. tools/masks.py makes them
+# from the original and the masks.
+/art/**/*.png

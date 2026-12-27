@@ -1,0 +1,13 @@
+../../lib/gitinit2gameshit/src/uart/sp_uart_baud_set.c
+../../lib/gitinit2gameshit/src/uart/sp_uart_read.c
+../../lib/gitinit2gameshit/src/uart/sp_uart_getc.c
+../../lib/gitinit2gameshit/src/uart/sp_uart_drain.c
+../../lib/gitinit2gameshit/src/uart/sp_uart_write.c
+../../lib/gitinit2gameshit/src/uart/sp_uart_putc.c
+../../lib/gitinit2gameshit/src/esp/sp_esp_alive.c
+../../lib/gitinit2gameshit/src/esp/sp_esp_at_send.c
+../../lib/gitinit2gameshit/src/esp/sp_esp_at_wait_ok.c
+../../lib/gitinit2gameshit/src/esp/sp_esp_tcp_open.c
+../../lib/gitinit2gameshit/src/esp/sp_esp_passthrough_start.c
+../../lib/gitinit2gameshit/src/esp/sp_esp_close.c
+../../lib/gitinit2gameshit/src/text/sp_sum8.c

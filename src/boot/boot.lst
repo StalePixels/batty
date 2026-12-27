@@ -1,0 +1,15 @@
+boot.c
+ui.c
+fetch.c
+@net.lst
+../../lib/gitinit2gameshit/src/tilemap/sp_tmap_setup.c
+../../lib/gitinit2gameshit/src/tilemap/sp_tmap_state.c
+../../lib/gitinit2gameshit/src/tilemap/sp_tmap_text.c
+../../lib/gitinit2gameshit/src/tilemap/sp_tmap_blank.c
+../../lib/gitinit2gameshit/src/tilemap/sp_font_rom_copy.c
+../../lib/gitinit2gameshit/src/palette/sp_pal_8bit_load.c
+../../lib/gitinit2gameshit/src/input/sp_key_wait_one_of.c
+../../lib/gitinit2gameshit/src/layer2/sp_l2_mode_set.c
+../../lib/gitinit2gameshit/src/layer2/sp_l2_bank_set.c
+../../lib/gitinit2gameshit/src/layer2/sp_l2_show.c
+../../lib/gitinit2gameshit/src/layer2/sp_l2_hide.c
