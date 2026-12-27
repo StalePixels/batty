@@ -2,7 +2,21 @@
 
 The bat and ball game from Hit Pak, 1987, as a program of its own for the ZX Spectrum Next. It is the same game, with the same rules, speed and controls. The pictures have 256 colours, everything that moves is a hardware sprite, and each video frame shows a new picture.
 
+Its start-up is that of [SPO/OGE](https://github.com/StalePixels/SPOOGE).
+
+<img src="docs/screenshots/smash.png" width="256" height="192" alt="A wide bat, and the prize that makes the ball smash blocks"> <img src="docs/screenshots/jets.png" width="256" height="192" alt="The bat flies away on a pair of jets"> <img src="docs/screenshots/round2.png" width="256" height="192" alt="Round 2, with a magnet between the blocks">
+
 You need the original game as `batty.tap`. The program reads its levels, texts and pictures from that file, and has none of them itself. You must own the original or be allowed to use it.
+
+## Get the game
+
+The game is on SPUN, the Next's package manager: [Batty Enhancer](https://spun.nextbestnetwork.com/catalogue/bl9pgi). On a Next with SPUN:
+
+```
+.spun get bl9pgi
+```
+
+Or download the [zip](https://spun.nextbestnetwork.com/catalogue/bl9pgi/download) and copy its files to a folder on the SD card. The game's page is [www.stalepixels.com/dev/spooge/batty](https://www.stalepixels.com/dev/spooge/batty/).
 
 ## Play
 
