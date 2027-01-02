@@ -139,8 +139,8 @@ class Picture:
         return (self.height - 1 - y if self.bottom_up else y) * self.stride
 
     def original(self, files):
-        """The picture's bytes. files has the bytes of each original, by its
-        number from 1."""
+        """The picture's bytes. files has the bytes of each original, as
+        originals.py gives them, by its number from 1."""
         out = b''
         for file, offset, length in self.pieces:
             piece = files[file][offset:offset + length]
@@ -309,7 +309,7 @@ class Tables:
             for file, offset, length in r.pieces:
                 if file > len(cfg.files):
                     raise TableError(f'{self.name}: regions {r.name}: there is no file {file} in {cfg.where}')
-                size = cfg.files[file - 1].size
+                size = cfg.files[file - 1].length
                 if size and offset + length > size:
                     raise TableError(f'{self.name}: regions {r.name}: {offset}:{length} is after the end of '
                                      f'{cfg.files[file - 1].name}')

@@ -37,24 +37,55 @@
 
 static uint8_t header[10];
 
+/* How long a command waits for its answer. The module answers in less than 40 ms, so
+ * the wait is short for an optional file: a Next with no module has it at every start. */
+#ifdef CFG_OPTIONAL
+#define T_SHORT      12
+static uint8_t answer;
+#else
+#define answer       T_COMMAND
+#endif
+
 static uint8_t module_ready(void)
 {
     /* UART 0 is the ESP. */
     z80_outp(SP_IO_UART_SELECT, 0x00);
     sp_uart_baud_set(115200UL);
-    if (sp_esp_alive(T_COMMAND) != SP_ESP_OK) {
+    if (sp_esp_alive(answer) != SP_ESP_OK) {
         /* An earlier program can leave the module sending everything to a
          * link that is still open. */
-        sp_esp_close(T_COMMAND);
-        if (sp_esp_alive(T_COMMAND) != SP_ESP_OK)
+        sp_esp_close(answer);
+        if (sp_esp_alive(answer) != SP_ESP_OK)
             return 0;
     }
     /* ERROR means there was no link to close. */
     sp_esp_at_send("+CIPCLOSE");
-    sp_esp_at_wait_ok(T_COMMAND);
+    sp_esp_at_wait_ok(answer);
     sp_esp_at_send("+CIPMUX=0");
-    return sp_esp_at_wait_ok(T_COMMAND) == SP_ESP_OK;
+    return sp_esp_at_wait_ok(answer) == SP_ESP_OK;
 }
+
+#ifdef CFG_OPTIONAL
+/* Is the module on a WiFi network? Only then does the answer have a line
+ * "+CWJAP:" before its last line, which is OK or ERROR. */
+static uint8_t wifi_joined(void)
+{
+    uint8_t joined = 0, last = 0;
+    int c;
+
+    sp_esp_at_send("+CWJAP?");
+    while ((c = sp_uart_getc(answer)) >= 0) {
+        if (c == '\r')
+            continue;
+        if (c == ':' && last == 'P')
+            joined = 1;
+        if (c == '\n' && (last == 'K' || last == 'R'))
+            break;
+        last = (uint8_t)c;
+    }
+    return joined;
+}
+#endif
 
 static uint8_t card_error(void)
 {
@@ -194,9 +225,16 @@ uint8_t fetch(uint8_t n)
     uint32_t size = 0;
     uint8_t r;
 
+#ifdef CFG_OPTIONAL
+    answer = orig_files[n].optional ? T_SHORT : T_COMMAND;
+#endif
     ui_status("Connecting", orig_files[n].name, UI_CREDITS);
     if (!module_ready())
         return SPO_MODULE;
+#ifdef CFG_OPTIONAL
+    if (orig_files[n].optional && !wifi_joined())
+        return SPO_MODULE;
+#endif
     if (sp_esp_tcp_open(CFG_HOST, CFG_PORT, T_CONNECT) != SP_ESP_OK)
         return SPO_CONNECT;
     r = SPO_CONNECT;

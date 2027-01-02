@@ -1,5 +1,6 @@
 # Makefile for batty. This file is yours to edit; sp.py never changes it.
 # sp.py keeps banks.mk: the framework's path and the banks with their build rules.
+# SPOOGE 0.2.0: the SPO/OGE version of this game (spooge.py upgrade).
 # gitinit2gameshit 0.3.0: the framework version of this project (tools/sp_upgrade.py).
 
 NAME := batty

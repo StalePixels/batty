@@ -30,6 +30,7 @@ import tempfile
 
 sys.dont_write_bytecode = True
 import config  # noqa: E402
+import originals  # noqa: E402
 import pictures  # noqa: E402
 from pictures import BLACK, CLEAR, TOP, WHITE  # noqa: E402
 
@@ -50,21 +51,6 @@ def write(path, data):
     os.makedirs(os.path.dirname(path) or '.', exist_ok=True)
     with open(path, 'wb') as f:
         f.write(data)
-
-
-class Originals(dict):
-    """The bytes of each original file, by its number in game.cfg."""
-
-    def __init__(self, folder, cfg):
-        super().__init__()
-        self.paths = [os.path.join(folder, f.name) for f in cfg.files]
-
-    def __missing__(self, n):
-        try:
-            self[n] = read(self.paths[n - 1])
-        except OSError as e:
-            sys.exit(f'{self.paths[n - 1]}: {e.strerror}')
-        return self[n]
 
 
 def framework(*args):
@@ -185,7 +171,7 @@ def main():
     if args.command == 'palette':
         return write_palette(args, tables.sets)
 
-    files = Originals(args.original, cfg)
+    files = originals.Originals(args.original, cfg)
     done, failed = {}, 0
     # with no place in game.cfg there is no loading screen
     for p in choose([p for p in tables.pictures if p.pieces], args.names):
@@ -197,7 +183,12 @@ def main():
                 print(f"{p.id}  {p.width}x{p.height}  {'masked' if p.masked else 'plain'}"
                       f"{'  PNG' if os.path.exists(png) else ''}{'  mask' if os.path.exists(mask) else ''}")
                 continue
-            data = p.original(files)
+            try:
+                data = p.original(files)
+            except OSError as e:
+                sys.exit(f'{e.filename}: {e.strerror}')
+            except originals.SnapshotError as e:
+                sys.exit(str(e))
             if args.command == 'png':
                 if os.path.exists(png) and not args.force:
                     what = 'kept'

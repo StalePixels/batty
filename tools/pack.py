@@ -2,18 +2,22 @@
 """Lays out the original's data and pictures in RAM, for the program.
 
 usage: pack.py headers DIR       writes pics.h and regions.h, from the tables only
-       pack.py data FILE         writes the palettes, the index of the pictures
-                                 and the masks, which the build appends to the
-                                 NEX. The file is empty when there are none
+       pack.py own FILE          writes own.h, the places of the files in gfx/own/.
+                                 It leaves a file that is right as it is
+       pack.py data FILE         writes the palettes, the index of the pictures,
+                                 the masks and the files of gfx/own/, which the
+                                 build appends to the NEX. The file is empty when
+                                 there are none
 
 options: --tables FILE           gfx/pictures.json
          --config FILE           game.cfg
-         --gfx DIR               the folder of masks/ and palettes/ (gfx)
+         --gfx DIR               the folder of masks/, palettes/ and own/ (gfx)
 
-Neither command needs the original files.
+No command needs the original files.
 """
 import argparse
 import os
+import re
 import struct
 import sys
 
@@ -125,9 +129,46 @@ def mask_path(gfx, p):
     return os.path.join(gfx, 'masks', p.id + '.msk')
 
 
+def own_files(gfx):
+    """(name in C, bytes) of each file in gfx/own/, in the order of their names."""
+    folder, out = os.path.join(gfx, 'own'), {}
+    for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else ():
+        path = os.path.join(folder, name)
+        if name.startswith('.') or not os.path.isfile(path):
+            continue
+        c = cname(os.path.splitext(name)[0])
+        if not re.fullmatch('[A-Z0-9_]+', c):
+            raise TableError(f'{path}: a name has letters, digits, _ and -')
+        if c in out:
+            raise TableError(f'{path}: another file is OWN_{c} too')
+        with open(path, 'rb') as f:
+            out[c] = f.read()
+    if len(out) > 255:
+        raise TableError(f'{folder}: more than 255 files')
+    return list(out.items())
+
+
+def own_header(lay, path, gfx):
+    files, rows, at = own_files(gfx), [], lay.length
+    out = ['/* Written by tools/pack.py from the files in gfx/own/. Do not edit. */\n#ifndef DISK_OWN_H\n#define DISK_OWN_H\n\n']
+    for n, (name, content) in enumerate(files):
+        out.append(f'#define OWN_{name} {n}\n#define OWN_LEN_{name} {len(content)}UL\n')
+        rows.append('{ %dUL, %dUL }' % (at, len(content)))
+        at += len(content)
+    out += [f'#define OWN_COUNT {len(files)}\n',
+            define_rows('OWN_ROWS', 'For own_read.c: the place of each file in the appended data, and its length.',
+                        rows or ['{ 0UL, 0UL }']), '\n#endif\n']
+    text = ''.join(out).encode()
+    if os.path.exists(path):
+        with open(path, 'rb') as f:
+            if f.read() == text:
+                return
+    write(path, text)
+
+
 def data(lay, path_out, gfx):
-    tables = lay.tables
-    if tables.empty and not (tables.loading.pieces and os.path.exists(mask_path(gfx, tables.loading))):
+    tables, own = lay.tables, own_files(gfx)
+    if not own and tables.empty and not (tables.loading.pieces and os.path.exists(mask_path(gfx, tables.loading))):
         write(path_out, b'')
         return
     # page 0 the palettes, 512 bytes for each set; page 1 the index
@@ -161,12 +202,12 @@ def data(lay, path_out, gfx):
             blob[n * SET_BYTES:n * SET_BYTES + len(colours)] = colours
         index.append(there)
     blob[PAGE:PAGE + len(index)] = index
-    write(path_out, bytes(blob))
+    write(path_out, bytes(blob) + b''.join(content for _, content in own))
 
 
 def main():
     parser = argparse.ArgumentParser(usage=__doc__, add_help=False)
-    parser.add_argument('command', choices=('headers', 'data'))
+    parser.add_argument('command', choices=('headers', 'own', 'data'))
     parser.add_argument('output')
     parser.add_argument('--tables', default=pictures.TABLES)
     parser.add_argument('--config', default=pictures.CONFIG)
@@ -177,6 +218,8 @@ def main():
         lay = Layout(tables)
         if args.command == 'headers':
             headers(lay, args.output)
+        elif args.command == 'own':
+            own_header(lay, args.output, args.gfx)
         else:
             tables.configure(config.load(args.config))
             data(lay, args.output, args.gfx)

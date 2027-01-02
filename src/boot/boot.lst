@@ -1,6 +1,7 @@
 boot.c
 ui.c
 fetch.c
+snapshot.c
 @net.lst
 ../../lib/gitinit2gameshit/src/tilemap/sp_tmap_setup.c
 ../../lib/gitinit2gameshit/src/tilemap/sp_tmap_state.c

@@ -21,7 +21,11 @@
 /* --- the original files ----------------------------------------------------
  *
  * Both are in main memory, with an entry for each [file] of game.cfg, in its
- * order from 0. boot_run opens every file. */
+ * order from 0. boot_run opens every file, except an optional one that is not there.
+ *
+ * The bytes of a .z80 are its unpacked memory: at 48K the RAM from 0x4000 on,
+ * at 128K bank n at n * 16384. boot_run puts them in the pages that game.cfg
+ * gives, and every read of the file copies from there. */
 typedef struct {
     const char *name;           /* in the folder of the NEX */
     const char *tmp;            /* the name during a download */
@@ -29,11 +33,19 @@ typedef struct {
     uint32_t size;              /* 0 for any size */
     uint32_t crc;               /* the CRC32, as zlib.crc32 */
     uint8_t has_crc;            /* 0: the CRC32 is not checked */
+#ifdef CFG_SNAPSHOTS
+    uint8_t page;               /* a .z80: the first page of its memory. 0: another file */
+    uint8_t pages;              /* 6 or 16 */
+#endif
+#ifdef CFG_OPTIONAL
+    uint8_t optional;           /* 1: with no WiFi, the game starts without it */
+#endif
 } orig_file_t;
 
 extern const orig_file_t orig_files[CFG_FILES];
 
-/* orig_maps[n].size is the size of open file n. */
+/* orig_maps[n].size is the size of open file n, a .z80 as it is on the card. It is 0
+ * when an optional file is not there; every read of it is then SPO_READ. */
 extern sp_file_map_t orig_maps[CFG_FILES];
 
 /* --- data ------------------------------------------------------------------
@@ -124,16 +136,18 @@ void *nex_open(void);
  * share a page, one after the other. */
 void *orig_open(void *n);
 
-/* Reads bytes of an open original file straight from the card. */
+/* Reads bytes of an open original file straight from the card, or those of a
+ * .z80 from its pages. */
 typedef struct {
     uint8_t file;           /* number in orig_files */
-    uint32_t pos;           /* offset in the file */
+    uint32_t pos;           /* offset in the file, or in the memory of a .z80 */
     uint16_t len;           /* bytes */
     uint8_t page;           /* physical 8K page */
     uint16_t off;           /* offset from the start of that page */
 } orig_read_t;              /* the data runs on into the pages after it */
 
-/* Takes an orig_read_t. Returns SPO_OK or SPO_READ. */
+/* Takes an orig_read_t. Returns SPO_OK or SPO_READ. For a .z80 it maps MMU2 and
+ * MMU7, and puts them back. */
 void *orig_read(void *req);
 
 /* load_group and load_palette, with their arguments as numbers: the group;

@@ -170,6 +170,19 @@ static uint8_t file_ready(uint8_t n)
     return r;
 }
 
+#ifdef CFG_OPTIONAL
+/* Optional file n is not there: size 0, and no place on the card. The map of the
+ * next file starts where this one does. */
+static void file_absent(uint8_t n)
+{
+    sp_file_map_t *map = &orig_maps[n];
+
+    map->n = 0;
+    map->size = 0;
+    map->first = n ? map[-1].first + map[-1].n : 0;
+}
+#endif
+
 void *boot_run(void)
 {
     const char *name;
@@ -184,6 +197,17 @@ void *boot_run(void)
         for (n = 0; r == SPO_OK && n < CFG_FILES; ++n) {
             name = orig_files[n].name;
             r = file_ready(n);
+#ifdef CFG_SNAPSHOTS
+            if (r == SPO_OK && orig_files[n].page)
+                r = snapshot_unpack(n);
+#endif
+#ifdef CFG_OPTIONAL
+            /* not on the card, and no download or no WiFi */
+            if ((r == SPO_MISSING || r == SPO_MODULE) && orig_files[n].optional) {
+                file_absent(n);
+                r = SPO_OK;
+            }
+#endif
         }
 #ifdef CFG_LOADING_FILE
         if (r == SPO_OK) {

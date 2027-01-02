@@ -68,6 +68,10 @@ static const char * const reasons[] = {
     " is missing",
     " is the wrong size",
     " is not the right file"
+#ifdef CFG_SNAPSHOTS
+    , "", "",
+    " cannot be unpacked"
+#endif
 };
 
 static void row_clear(uint8_t row)

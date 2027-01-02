@@ -4,10 +4,11 @@ zcc_opt.def
 *.lis
 __pycache__/
 
-# Made from game.cfg and gfx/pictures.json.
+# Made from game.cfg, gfx/pictures.json and gfx/own/.
 /src/config.h
 /src/disk/pics.h
 /src/disk/regions.h
+/src/disk/own.h
 
 # The original files.
 /original/

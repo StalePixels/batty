@@ -21,11 +21,18 @@ void ui_error(uint8_t error, const char *name);
 void ui_off(void);
 
 /* Downloads file n of orig_files. Returns SPO_OK, SPO_THERE, or the reason
- * that there is no new file. */
+ * that there is no new file. For an optional file, SPO_MODULE is also the
+ * result with no WiFi network. */
 uint8_t fetch(uint8_t n);
 
 /* Compares the CRC32 of the file called `name` with the one of file n. Returns
  * SPO_OK, SPO_CRC or SPO_READ. */
 uint8_t crc_check(uint8_t n, const char *name, uint32_t size);
+
+#ifdef CFG_SNAPSHOTS
+/* Unpacks file n, an open .z80, into its pages. Returns SPO_OK, SPO_SNAPSHOT or
+ * SPO_READ. */
+uint8_t snapshot_unpack(uint8_t n);
+#endif
 
 #endif

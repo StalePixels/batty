@@ -17,7 +17,8 @@
  * 30          the original loading screen before the import
  * 40, 41      code pages boot and disk (banks.mk)
  * 42          the index of the pictures
- * 48 and up   the game's, as gfx/pictures.json says
+ * 48 and up   the game's, as gfx/pictures.json says, and the unpacked .z80 files,
+ *             as game.cfg says
  */
 #define SPO_L2_BANK       9
 #define SPO_PAGE_L2       18
@@ -51,11 +52,14 @@
 #define SPO_SIZE      11    /* the file does not have the size in game.cfg */
 #define SPO_CRC       12    /* the file does not have the CRC32 in game.cfg */
 #define SPO_NONE      13    /* no such palette file */
+#define SPO_SNAPSHOT  15    /* a .z80 is damaged, or not of the machine in game.cfg.
+                               boot.h has 14 */
 
 /* --- page boot -------------------------------------------------------------
  *
  * Call it once, with sp_far8 and SPO_PAGE_BOOT. It returns when every original
- * file is open and right. Layer 2 then shows the original loading screen, if
+ * file is open and right, and each .z80 is unpacked. Only an
+ * optional file can be missing. Layer 2 then shows the original loading screen, if
  * game.cfg has one. The ULA screen and the tilemap are off. */
 void *boot_run(void);
 
